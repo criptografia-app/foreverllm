@@ -29,7 +29,7 @@ Nobody pays for inference, so nobody ever has to switch it off.
 
 ```mermaid
 flowchart LR
-    U([You]) -->|opens| P["index.html<br/><sub>GitHub Pages · ~6 KB</sub>"]
+    U([You]) -->|opens| P["index.html<br/><sub>GitHub Pages · ~5 KB</sub>"]
     P -->|imports| W["WebLLM runtime<br/><sub>jsDelivr CDN</sub>"]
     W -->|first visit only| H[("Qwen3-1.7B weights<br/><sub>Hugging Face · ~1 GB<br/>cached in your browser</sub>")]
     W -->|WebGPU| G["Your GPU<br/><sub>generates every token</sub>"]

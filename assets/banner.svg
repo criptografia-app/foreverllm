@@ -17,7 +17,7 @@
     <path d="M110 310h20M200 310h20M290 310h20M890 310h20M980 310h20M1070 310h20"/>
   </g>
   <!-- infinity / brain mark -->
-  <circle cx="1010" cy="150" r="120" fill="url(#glow)"/>
+  <circle cx="990" cy="150" r="120" fill="url(#glow)"/>
   <path d="M940 150c0-30 25-50 50-50 40 0 60 100 100 100 25 0 50-20 50-50s-25-50-50-50c-40 0-60 100-100 100-25 0-50-20-50-50z"
         fill="none" stroke="#f7931a" stroke-width="10" stroke-linecap="round" transform="translate(-50 0)"/>
   <g fill="#f7931a"><circle cx="890" cy="150" r="5"/><circle cx="1090" cy="150" r="5"/><circle cx="990" cy="150" r="5"/></g>
