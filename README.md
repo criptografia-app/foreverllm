@@ -73,6 +73,22 @@ sequenceDiagram
     LLM-->>You: "There are 306 files in /bin."
 ```
 
+### Skills
+
+The agent's know-how lives in [`skills/`](skills/), one folder per skill with a `SKILL.md`
+in the [Agent Skills](https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills) format
+(`name` + `description` frontmatter, then instructions). The page loads every skill listed in
+`skills/index.json`, shows each as a toggle next to agent mode, and adds the enabled ones to
+the agent's instructions.
+
+| Skill | Teaches the agent |
+|---|---|
+| `linux-shell` | what the unkernel box is (BusyBox, root, no internet) and system recipes |
+| `files` | writing files with heredocs, scripts, search and edit |
+| `math-data` | always compute with `bc`/`awk` instead of guessing; hashing, sorting, dates |
+
+To add one: create `skills/<id>/SKILL.md` and add `{ "id": "<id>", "label": "…" }` to `skills/index.json`.
+
 Agent mode works best with **Qwen3 4B or 8B**; the small models pick weaker commands.
 Needs Chrome / Edge 137+ (WebAssembly JSPI).
 

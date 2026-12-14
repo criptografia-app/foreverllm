@@ -63,7 +63,10 @@
   .cmd summary { padding:8px 12px; cursor:pointer; color:var(--gold); white-space:pre-wrap; }
   .cmd pre { margin:0; padding:0 12px 10px; color:var(--dim); white-space:pre-wrap; max-height:260px; overflow:auto; }
   .opts { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--dim); padding:0 20px; max-width:820px; width:100%; margin:0 auto; }
+  .opts { flex-wrap:wrap; }
   .opts input { accent-color:var(--gold); }
+  #skills { margin-left:auto; display:flex; gap:10px; align-items:center; }
+  #skills label { cursor:help; }
   dialog { background:var(--panel); color:var(--fg); border:1px solid var(--gold); border-radius:12px; padding:22px; max-width:340px; text-align:center; }
   dialog::backdrop { background:rgba(0,0,0,.7); }
   dialog img { background:#fff; padding:10px; border-radius:8px; width:200px; height:200px; image-rendering:pixelated; }
@@ -104,7 +107,8 @@
   <div id="term"></div>
 </aside>
 </div>
-<div class="opts"><label><input type="checkbox" id="agent"> agent mode: let the AI run commands in the terminal</label> <span id="agentTip"></span></div>
+<div class="opts"><label><input type="checkbox" id="agent"> agent mode: let the AI run commands in the terminal</label> <span id="agentTip"></span>
+  <span id="skills"></span></div>
 <form id="f">
   <textarea id="q" placeholder="Loading the model…" disabled></textarea>
   <button id="go" disabled>Ask</button>
@@ -152,6 +156,36 @@ function setTheme(t) {
 }
 $("theme").onchange = e => setTheme(e.target.value);
 setTheme(store.get("foreverllm.theme") || "bitcoin");
+
+// ---------- skills: skills/<id>/SKILL.md (Agent Skills format), listed in skills/index.json ----------
+const SKILLS = [];
+async function loadSkills() {
+  try {
+    const idx = await (await fetch("skills/index.json", { cache: "no-cache" })).json();
+    for (const sk of idx.skills) {
+      const md = await (await fetch(`skills/${sk.id}/SKILL.md`, { cache: "no-cache" })).text();
+      const m = md.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+      const meta = k => ((m?.[1] || "").match(new RegExp("^" + k + ":\\s*(.*)$", "m")) || [])[1] || "";
+      const saved = store.get("foreverllm.skill." + sk.id);
+      SKILLS.push({ ...sk, name: meta("name") || sk.id, desc: meta("description"), body: (m ? m[2] : md).trim(),
+                    on: saved === null ? sk.default !== false : saved === "1" });
+    }
+  } catch (e) { console.warn("skills not loaded", e); }
+  const box = $("skills"); box.replaceChildren();
+  if (!SKILLS.length) return;
+  box.append("skills:");
+  for (const sk of SKILLS) {
+    const l = document.createElement("label"); l.title = sk.desc;
+    const c = document.createElement("input"); c.type = "checkbox"; c.checked = sk.on;
+    c.onchange = () => { sk.on = c.checked; store.set("foreverllm.skill." + sk.id, c.checked ? "1" : "0"); };
+    l.append(c, " " + sk.label); box.append(l);
+  }
+}
+const skillsPrompt = () => {
+  const on = SKILLS.filter(sk => sk.on);
+  return on.length ? "\n\nYour skills (follow their recipes):" + on.map(sk => `\n\n## Skill: ${sk.name}\n${sk.body}`).join("") : "";
+};
+loadSkills();
 
 // ---------- donate ----------
 $("donateBtn").onclick = () => $("donate").showModal();
@@ -258,11 +292,10 @@ if (!navigator.gpu) {
 
   let engine = null, ready = false;
   const AGENT = " You also have a real Linux shell (BusyBox, sandboxed inside the user's browser, no internet). " +
-    "When the user's request needs facts about this machine or a computation, run ONE command. Reply with one short sentence and a block:\n" +
+    "When the request needs facts about this machine, files, or ANY calculation (even simple), you MUST run ONE command first. Reply with one short sentence and a block:\n" +
     "```sh\n<command>\n```\nThen STOP and wait: you will receive the exact output. Base your answer ONLY on that output, quoting it; never guess. " +
-    "Run another command the same way if needed, or give the final answer with no code block.\n" +
-    "Good commands: kernel version -> uname -r ; OS info -> uname -a ; count files in a dir -> ls /bin | wc -l ; " +
-    "memory -> free -m ; disk -> df -h ; processes -> ps ; read a file -> cat FILE ; math -> echo $((2**20)) ; date -> date.";
+    "Run another command the same way if needed, or give the final answer with no code block. " +
+    "Only ```sh blocks are executed; never put results or numbers in a code block.";
   const BASE = "You are foreverLLM, a free AI assistant that runs entirely on the user's own device, in the browser: no server, no account, nothing leaves the device. " +
     "You can answer questions, explain topics, write and edit text, translate, summarize, brainstorm, help with code and do math step by step. " +
     "You cannot browse the internet, open files or remember past sessions. " +
@@ -301,7 +334,7 @@ if (!navigator.gpu) {
     let reply = "", shown = "";
     const qwen3 = tiers[cur].base.startsWith("Qwen3");
     const msgs = history.map((m, i) => i === history.length - 1 && qwen3 ? { ...m, content: m.content + " /no_think" } : m);
-    msgs[0] = { ...msgs[0], content: BASE + ($("agent").checked ? AGENT : "") };
+    msgs[0] = { ...msgs[0], content: BASE + ($("agent").checked ? AGENT + skillsPrompt() : "") };
     const stream = await engine.chat.completions.create({
       messages: msgs, stream: true, temperature: 0.7, top_p: 0.8, max_tokens: 1024,
       ...(qwen3 ? { extra_body: { enable_thinking: false } } : {}),
@@ -329,19 +362,21 @@ if (!navigator.gpu) {
     add("you", text);
     history.push({ role: "user", content: text });
     try {
+      const ran = new Set();
       for (let step = 0; step < 6; step++) {
         const out = add("ai", "…");
         const shown = await generate(out);
         if (!shown) out.textContent = "(no answer, try again)";
         history.push({ role: "assistant", content: shown });
-        const m = $("agent").checked && shown.match(/```(?:sh|bash|shell|console)?[ \t]*\n([\s\S]*?)```/);
+        const m = $("agent").checked && shown.match(/```(?:sh|bash|shell)[ \t]*\n([\s\S]*?)```/);
         const cmd = m && m[1].replace(/^\$\s+/gm, "").trim();
-        if (!cmd) break;
+        if (!cmd || ran.has(cmd)) break;          // no command, or the same one again: stop
+        ran.add(cmd);
         const pre = addCmd(cmd);
         const { out: o, code } = await runCommand(cmd);
         pre.textContent = (o.trim() || "(no output)") + `\n[exit ${code}]`;
         history.push({ role: "user", content:
-          `Output of \`${cmd}\` (exit ${code}):\n\`\`\`\n${o.slice(-3000) || "(no output)"}\n\`\`\`\n` +
+          `Output of \`${cmd}\` (exit ${code}):\n\`\`\`\n${o.slice(-1500) || "(no output)"}\n\`\`\`\n` +
           "Continue: run the next command if needed, or give the final answer to my request without a code block." });
       }
     } catch (e) { add("ai", "error: " + e.message); }
