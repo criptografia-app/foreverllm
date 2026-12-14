@@ -59,6 +59,11 @@ Click **▸ terminal** and a **real Linux kernel** boots inside the tab in about
 compiled to WebAssembly by [unkernel](https://unkernel.dev). It's a full BusyBox shell
 with no server and no internet, and you can type in it.
 
+It runs **Alpine Linux 3.24**, and you can **install software** with `apk add`: python3, nodejs, git,
+jq, sqlite, vim, htop, a C compiler (tcc) and more. Packages come from a signed Alpine mirror
+hosted inside this site ([`mirror/`](mirror/)); unkernel's `fetchRoutes` turns the VM's HTTP
+requests into browser `fetch()` calls, so there is still no server.
+
 Tick **agent mode** and the AI can use that shell: it writes a command, the page runs it,
 the output goes back to the model, and it keeps going until it can answer.
 
@@ -86,6 +91,7 @@ the agent's instructions.
 | `linux-shell` | what the unkernel box is (BusyBox, root, no internet) and system recipes |
 | `files` | writing files with heredocs, scripts, search and edit |
 | `math-data` | always compute with `bc`/`awk` instead of guessing; hashing, sorting, dates |
+| `install-packages` | `apk add` from the built-in mirror: Python, Node, C, SQL, JSON recipes |
 
 To add one: create `skills/<id>/SKILL.md` and add `{ "id": "<id>", "label": "…" }` to `skills/index.json`.
 
