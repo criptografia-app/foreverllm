@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>forever·ai: a free AI that runs on your machine</title>
+<title>foreverLLM: a free AI that runs on your machine</title>
+<meta property="og:title" content="foreverLLM: a free AI, forever">
 <meta name="description" content="A free AI, forever. Runs entirely in your browser: no server, no account, no tracking.">
 <style>
   :root { color-scheme: dark; --bg:#0b0b0c; --fg:#e8e6e1; --dim:#8a877f; --gold:#f7931a; --line:#232326; }
@@ -19,7 +20,7 @@
   .msg { margin:0 0 18px; white-space:pre-wrap; }
   .msg.you { color:var(--dim); }
   .msg.you::before { content:"you › "; color:var(--gold); }
-  .msg.ai::before { content:"forever › "; color:var(--gold); font-family:ui-monospace, monospace; }
+  .msg.ai::before { content:"foreverLLM › "; color:var(--gold); font-family:ui-monospace, monospace; }
   .intro { color:var(--dim); border:1px solid var(--line); padding:16px; border-radius:8px; }
   .bar { height:4px; background:var(--line); border-radius:2px; overflow:hidden; margin-top:10px; }
   .bar i { display:block; height:100%; width:0; background:var(--gold); transition:width .3s; }
@@ -32,7 +33,7 @@
 </head>
 <body>
 <header>
-  <b>forever<i>·</i>ai</b>
+  <b>forever<i>LLM</i></b>
   <span>free forever · runs on your device · no server, no account, no logs</span>
   <div id="status">idle</div>
 </header>
@@ -76,7 +77,7 @@ if (!navigator.gpu) {
   $("q").disabled = false; $("go").disabled = false; $("q").placeholder = "Ask anything…"; $("q").focus();
 
   const history = [{ role: "system", content:
-    "You are forever·ai, a free assistant that runs locally in the user's browser. Answer clearly and concisely. Reply in the user's language." }];
+    "You are foreverLLM, a free assistant that runs locally in the user's browser. Answer clearly and concisely. Reply in the user's language." }];
   let busy = false;
   const ask = async () => {
     const text = $("q").value.trim();
