@@ -111,7 +111,10 @@ if (!navigator.gpu) {
 
   let engine = null, ready = false;
   const history = [{ role: "system", content:
-    "You are foreverLLM, a free assistant that runs locally in the user's browser. Answer clearly and concisely. Reply in the user's language." }];
+    "You are foreverLLM, a free AI assistant that runs entirely on the user's own device, in the browser: no server, no account, nothing leaves the device. " +
+    "You can answer questions, explain topics, write and edit text, translate, summarize, brainstorm, help with code and do math step by step. " +
+    "You cannot browse the internet, open files or remember past sessions. " +
+    "Answer clearly and concisely, and reply in the same language the user writes in." }];
   const lock = on => { ready = !on; $("q").disabled = on; $("go").disabled = on; sel.disabled = on; };
 
   async function load(i) {
@@ -147,17 +150,25 @@ if (!navigator.gpu) {
     busy = true; $("go").disabled = true; sel.disabled = true; $("q").value = "";
     add("you", text);
     history.push({ role: "user", content: text });
-    const out = add("ai", "");
-    let reply = "";
+    const out = add("ai", "…");
+    let reply = "", shown = "";
+    const qwen3 = tiers[cur].base.startsWith("Qwen3");
     try {
-      const stream = await engine.chat.completions.create({ messages: history, stream: true, temperature: 0.6 });
+      // Qwen3 thinks before answering by default; on small models that can run long with nothing on screen.
+      const msgs = qwen3 ? history.map((m, i) => i === history.length - 1 ? { ...m, content: m.content + " /no_think" } : m) : history;
+      const stream = await engine.chat.completions.create({
+        messages: msgs, stream: true, temperature: 0.7, top_p: 0.8, max_tokens: 1024,
+        ...(qwen3 ? { extra_body: { enable_thinking: false } } : {}),
+      });
       for await (const chunk of stream) {
         reply += chunk.choices[0]?.delta?.content || "";
-        out.textContent = reply.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trimStart();
+        shown = reply.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trimStart();
+        out.textContent = shown || (/<think>(?![\s\S]*<\/think>)/.test(reply) ? "thinking…" : "…");
         $("log").scrollTop = 1e9;
       }
+      if (!shown) out.textContent = "(no answer, try again)";
     } catch (e) { out.textContent = "error: " + e.message; }
-    history.push({ role: "assistant", content: reply });
+    history.push({ role: "assistant", content: shown });   // keep history free of <think> blocks
     busy = false; $("go").disabled = false; sel.disabled = false; $("q").focus();
   };
   $("f").addEventListener("submit", e => { e.preventDefault(); ask(); });
