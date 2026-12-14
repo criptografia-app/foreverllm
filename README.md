@@ -132,7 +132,7 @@ Click **♥ donate** on the page, or send ETH / EVM tokens to
 
 MIT for this repository's code. Third-party parts keep their own licenses:
 Qwen3 (Apache-2.0), WebLLM (Apache-2.0), xterm.js (MIT), and unkernel in
-`vendor/unkernel/` (SDK MIT; Linux kernel GPL-2.0, source at
-[pithings/unkernel](https://github.com/pithings/unkernel), version in `vendor/unkernel/VERSION.txt`).
+`vendor/unkernel-0.3.0/` (SDK MIT; Linux kernel GPL-2.0, source at
+[pithings/unkernel](https://github.com/pithings/unkernel), version in `vendor/unkernel-0.3.0/VERSION.txt`).
 
 <p align="center"><sub>Built by <a href="https://criptografia.app">CRIPTOGRAFIA</a> · Curitiba, Brazil</sub></p>

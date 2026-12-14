@@ -147,7 +147,7 @@ function bootTerminal() {
     const fit = new FitAddon(); term.loadAddon(fit); term.open($("term")); fit.fit();
     term.write("\x1b[38;5;208mbooting Linux in your browser…\x1b[0m\r\n");
     tstat("loading kernel (13 MB)…");
-    const uk = await import("./vendor/unkernel/web.mjs");
+    const uk = await import("./vendor/unkernel-0.3.0/web.mjs");
     const sup = await uk.checkSupport();
     if (!sup.ok) throw new Error(sup.problems.join("; ") + " (needs Chrome/Edge 137+)");
     const k = await uk.createKernel({ consoleSize: { cols: term.cols, rows: term.rows },
