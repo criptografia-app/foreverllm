@@ -213,6 +213,7 @@ function bootTerminal() {
       theme: termTheme() });
     const fit = new FitAddon(); term.loadAddon(fit); term.open($("term")); fit.fit();
     term.write("\x1b[38;5;208mbooting Linux in your browser…\x1b[0m\r\n");
+    const t0 = performance.now();
     tstat("loading kernel (13 MB)…");
     const uk = await import("./vendor/unkernel-0.3.0/web.mjs");
     const sup = await uk.checkSupport();
@@ -224,6 +225,10 @@ function bootTerminal() {
       distro: "./vendor/unkernel-0.3.0/distros/alpine.erofs", net,
       onProgress: p => tstat("booting: " + p.stage) });
     await k.exec("sh", ["-c", "printf 'http://dl-cdn.alpinelinux.org/alpine/v3.24/main\\nhttp://dl-cdn.alpinelinux.org/alpine/v3.24/community\\n' > /etc/apk/repositories"], { user: "root" }).catch(() => {});
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    term.reset();
+    term.write(`\x1b[38;5;208m✓ Linux ready in ${secs} s\x1b[0m · Alpine 3.24 · real kernel in WebAssembly, in this tab\r\n` +
+      `\x1b[2m  try: apk add python3 · fastfetch · ls / · uname -a   (no internet; packages come from this site)\x1b[0m\r\n\r\n`);
     k.onOutput(b => term.write(b));
     term.onData(d => k.write(d));
     new ResizeObserver(() => { try { fit.fit(); k.resize(term.cols, term.rows); } catch {} }).observe($("term"));
