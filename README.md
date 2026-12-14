@@ -31,7 +31,7 @@ Nobody pays for inference, so nobody ever has to switch it off.
 flowchart LR
     U([You]) -->|opens| P["index.html<br/><sub>GitHub Pages · ~5 KB</sub>"]
     P -->|imports| W["WebLLM runtime<br/><sub>jsDelivr CDN</sub>"]
-    W -->|first visit only| H[("Qwen3-1.7B weights<br/><sub>Hugging Face · ~1 GB<br/>cached in your browser</sub>")]
+    W -->|first visit only| H[("Qwen3 weights<br/><sub>Hugging Face · 0.3–4.6 GB<br/>cached in your browser</sub>")]
     W -->|WebGPU| G["Your GPU<br/><sub>generates every token</sub>"]
     G -->|answer| U
     style G fill:#f7931a,color:#000,stroke:#f7931a
@@ -50,13 +50,27 @@ flowchart LR
 
 - **Page**: one HTML file served by GitHub Pages (free for public repos).
 - **Runtime**: [WebLLM](https://github.com/mlc-ai/web-llm) (MLC-AI, Apache-2.0) compiles the model to WebGPU shaders.
-- **Model**: [Qwen3-1.7B](https://huggingface.co/Qwen) (Alibaba, Apache-2.0), 4-bit quantised, MLC build hosted on Hugging Face.
+- **Models**: [Qwen3 / Qwen2.5](https://huggingface.co/Qwen) (Alibaba, Apache-2.0), 4-bit quantised, MLC builds hosted on Hugging Face. See [Models](#models).
 - **Cost to run**: US$ 0. Hosting is free and the compute is the visitor's.
+
+## Models
+
+The page picks a model for your device and you can switch at any time (top right).
+If a model doesn't fit in memory, it steps down to the next one by itself.
+GPUs without 16-bit float support get the f32 build automatically.
+
+| Model | GPU memory | Download | Default for |
+|---|---|---|---|
+| Qwen2.5 0.5B · tiny | ~0.9 GB | ~0.3 GB | Android phones with < 8 GB |
+| Qwen3 0.6B · light | ~1.4 GB | ~0.4 GB | iPhone / iPad, low-memory PCs |
+| **Qwen3 1.7B · balanced** | ~2.0 GB | ~1 GB | **laptops and desktops** |
+| Qwen3 4B · smart | ~3.4 GB | ~2.3 GB | pick it on a strong machine |
+| Qwen3 8B · smartest | ~5.6 GB | ~4.6 GB | Macs with 16 GB+, GPUs with 8 GB+ |
 
 ## Requirements
 
 - A browser with **WebGPU**: Chrome / Edge 113+, Safari on macOS 26+ / iOS 26+.
-- About **1.5 GB free memory** on the GPU / unified memory; first load downloads ~1 GB.
+- Minimum: about **1 GB free GPU / unified memory** for the tiny model; 2 GB for the default.
 
 ## Run locally
 
