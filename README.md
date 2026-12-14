@@ -53,6 +53,29 @@ flowchart LR
 - **Models**: [Qwen3 / Qwen2.5](https://huggingface.co/Qwen) (Alibaba, Apache-2.0), 4-bit quantised, MLC builds hosted on Hugging Face. See [Models](#models).
 - **Cost to run**: US$ 0. Hosting is free and the compute is the visitor's.
 
+## Terminal and agent mode
+
+Click **▸ terminal** and a **real Linux kernel** boots inside the tab in about a second,
+compiled to WebAssembly by [unkernel](https://unkernel.dev). It's a full BusyBox shell
+with no server and no internet, and you can type in it.
+
+Tick **agent mode** and the AI can use that shell: it writes a command, the page runs it,
+the output goes back to the model, and it keeps going until it can answer.
+
+```mermaid
+sequenceDiagram
+    participant You
+    participant LLM as foreverLLM (your GPU)
+    participant Linux as Linux (unkernel, your CPU)
+    You->>LLM: "how many programs are in /bin?"
+    LLM->>Linux: ls /bin | wc -l
+    Linux-->>LLM: 306
+    LLM-->>You: "There are 306 files in /bin."
+```
+
+Agent mode works best with **Qwen3 4B or 8B**; the small models pick weaker commands.
+Needs Chrome / Edge 137+ (WebAssembly JSPI).
+
 ## Models
 
 The page picks a model for your device and you can switch at any time (top right).
@@ -99,9 +122,17 @@ flowchart LR
 | 2 | App + model manifest inscribed as Ordinals | planned |
 | 3 | Weights inscribed as a shard collection; complete when the last shard lands | planned |
 
+## Donate
+
+foreverLLM costs nothing to run. Putting it on Bitcoin forever doesn't.
+Click **♥ donate** on the page, or send ETH / EVM tokens to
+**metaver5o.eth** (`0x992aeEfbAa8c5612d0afaEa8f2fC066154cb7BFb`).
+
 ## License
 
-MIT for this repository's code. The model and runtime keep their own licenses
-(Qwen3: Apache-2.0; WebLLM: Apache-2.0).
+MIT for this repository's code. Third-party parts keep their own licenses:
+Qwen3 (Apache-2.0), WebLLM (Apache-2.0), xterm.js (MIT), and unkernel in
+`vendor/unkernel/` (SDK MIT; Linux kernel GPL-2.0, source at
+[pithings/unkernel](https://github.com/pithings/unkernel), version in `vendor/unkernel/VERSION.txt`).
 
 <p align="center"><sub>Built by <a href="https://criptografia.app">CRIPTOGRAFIA</a> · Curitiba, Brazil</sub></p>

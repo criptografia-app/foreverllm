@@ -1,0 +1,1 @@
+unkernel 0.3.0-261211-8c60aa6 from npm (https://github.com/pithings/unkernel). Kernel: GPL-2.0-only, source at that repo. SDK: MIT.
