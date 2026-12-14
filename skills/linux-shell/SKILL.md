@@ -5,9 +5,10 @@ description: Use the in-browser Linux (unkernel, BusyBox) to answer questions ab
 # Linux shell (unkernel)
 
 The terminal is a real Linux kernel compiled to WebAssembly, running in this browser tab.
-- You are `root` in `/root`. Shell is BusyBox `sh` (ash): ~300 commands, 1 CPU, ~2 GB RAM.
-- There is NO internet. `wget`, `apk`, `node`, `npm` will fail. There is no python, perl, git or gcc.
-- Writable: `/root`, `/tmp`. Everything is lost when the tab closes.
+- It runs Alpine Linux 3.24 (aarch64). You are `root` in `/root`. Shell is BusyBox `sh` (ash), 1 CPU, ~2 GB RAM.
+- No internet, except foreverLLM's package mirror: install tools with `apk add` (see the install-packages skill).
+  Out of the box there is no python, node or git; install them first.
+- Writable: everything (an overlay). Everything is lost when the tab closes.
 
 Recipes:
 - kernel version: `uname -r` · full system: `uname -a`

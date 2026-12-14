@@ -1,5 +1,6 @@
 { "skills": [
   { "id": "linux-shell", "label": "linux shell", "default": true },
   { "id": "files",       "label": "files",       "default": true },
-  { "id": "math-data",   "label": "math & data", "default": true }
+  { "id": "math-data",   "label": "math & data", "default": true },
+  { "id": "install-packages", "label": "install", "default": true }
 ] }

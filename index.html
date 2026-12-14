@@ -217,8 +217,13 @@ function bootTerminal() {
     const uk = await import("./vendor/unkernel-0.3.0/web.mjs");
     const sup = await uk.checkSupport();
     if (!sup.ok) throw new Error(sup.problems.join("; ") + " (needs Chrome/Edge 137+)");
+    // Alpine 3.24 (4 MB, read lazily) + network that only reaches our own package mirror:
+    // plain HTTP to dl-cdn.alpinelinux.org is answered by fetch() from ./mirror on this site.
+    const net = uk.fetchRoutes(undefined, { "dl-cdn.alpinelinux.org": new URL("./mirror", location.href).href });
     const k = await uk.createKernel({ consoleSize: { cols: term.cols, rows: term.rows },
+      distro: "./vendor/unkernel-0.3.0/distros/alpine.erofs", net,
       onProgress: p => tstat("booting: " + p.stage) });
+    await k.exec("sh", ["-c", "printf 'http://dl-cdn.alpinelinux.org/alpine/v3.24/main\\nhttp://dl-cdn.alpinelinux.org/alpine/v3.24/community\\n' > /etc/apk/repositories"], { user: "root" }).catch(() => {});
     k.onOutput(b => term.write(b));
     term.onData(d => k.write(d));
     new ResizeObserver(() => { try { fit.fit(); k.resize(term.cols, term.rows); } catch {} }).observe($("term"));
@@ -241,14 +246,14 @@ async function runCommand(cmd) {
   const k = await bootTerminal();
   term.write(`\r\n\x1b[38;5;208m[agent]$ ${cmd.replace(/\n/g, "\r\n")}\x1b[0m\r\n`);
   const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), 30000);
+  const timer = setTimeout(() => ac.abort(), 120000);   // apk add can take a while
   try {
-    const r = await k.exec("sh", ["-c", cmd], { signal: ac.signal });
+    const r = await k.exec("sh", ["-c", cmd], { signal: ac.signal, user: "root", cwd: "/root" });
     const out = (r.stdout || "") + (r.stderr || "");
     term.write(out.replace(/\r?\n/g, "\r\n"));
     return { out, code: r.exitCode ?? ("signal " + r.signal) };
   } catch (e) {
-    const msg = e.code === "ABORTED" ? "timed out after 30 s" : (e.code || "") + " " + e.message;
+    const msg = e.code === "ABORTED" ? "timed out after 120 s" : (e.code || "") + " " + e.message;
     term.write(`\x1b[31m${msg}\x1b[0m\r\n`);
     return { out: "error: " + msg, code: -1 };
   } finally { clearTimeout(timer); }
@@ -291,7 +296,7 @@ if (!navigator.gpu) {
   sel.value = cur;
 
   let engine = null, ready = false;
-  const AGENT = " You also have a real Linux shell (BusyBox, sandboxed inside the user's browser, no internet). " +
+  const AGENT = " You also have a real Linux shell (Alpine Linux, sandboxed inside the user's browser; the only network is a package mirror). " +
     "When the request needs facts about this machine, files, or ANY calculation (even simple), you MUST run ONE command first. Reply with one short sentence and a block:\n" +
     "```sh\n<command>\n```\nThen STOP and wait: you will receive the exact output. Base your answer ONLY on that output, quoting it; never guess. " +
     "Run another command the same way if needed, or give the final answer with no code block. " +
